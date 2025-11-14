@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login y Registro</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'Arial',sans-serif;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;
+    }
+    .form-container{background:white;border-radius:20px;box-shadow:0 15px 35px rgba(0,0,0,0.1);
+      overflow:hidden;width:100%;max-width:400px;animation:slideUp .6s ease-out;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+    .tabs{display:flex;background:#f8f9fa;}
+    .tab-button{flex:1;padding:20px;border:none;background:transparent;
+      font-size:16px;font-weight:600;cursor:pointer;transition:.3s;color:#6c757d;position:relative;}
+    .tab-button.active{color:#667eea;background:white;}
+    .tab-button.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:#667eea;}
+    .form-content{padding:40px 30px;}
+    .tab-pane{display:none;animation:fadeIn .4s ease-in;}
+    .tab-pane.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+    .form-group{margin-bottom:20px;}
+    label{display:block;margin-bottom:8px;font-weight:600;color:#333;font-size:14px;}
+    input,select{width:100%;padding:15px;border:2px solid #e9ecef;border-radius:12px;font-size:16px;
+      transition:.3s;background:#f8f9fa;}
+    input:focus,select:focus{outline:none;border-color:#667eea;background:white;box-shadow:0 0 0 3px rgba(102,126,234,0.1);}
+    .submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;
+      transition:.3s;margin-top:10px;}
+    .submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(102,126,234,0.3);}
+    .error-message{color:#dc3545;font-size:14px;margin-top:5px;display:none;}
+    .success-message{color:#28a745;font-size:14px;margin-top:10px;padding:10px;background:#d4edda;
+      border-radius:8px;display:none;}
+    .password-strength{height:4px;background:#e9ecef;border-radius:2px;margin-top:5px;overflow:hidden;display:none;}
+    .password-strength-bar{height:100%;width:0%;transition:.3s;border-radius:2px;}
+    .strength-weak{background:#dc3545;} .strength-medium{background:#ffc107;} .strength-strong{background:#28a745;}
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <div class="tabs">
+      <button class="tab-button active" onclick="switchTab('login',this)">Login</button>
+      <button class="tab-button" onclick="switchTab('registro',this)">Registro</button>
+    </div>
+
+    <div class="form-content">
+      <!-- Login -->
+      <div id="login" class="tab-pane active">
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsuario">Usuario</label>
+            <input type="text" id="loginUsuario" required>
+            <div class="error-message" id="loginUsuarioError"></div>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Contraseña</label>
+            <input type="password" id="loginPassword" required>
+            <div class="error-message" id="loginPasswordError"></div>
+          </div>
+          <button type="submit" id="loginBtn" class="submit-btn">Iniciar sesión</button>
+          <div class="success-message" id="loginSuccess"></div>
+        </form>
+      </div>
+
+      <!-- Registro -->
+      <div id="registro" class="tab-pane">
+        <form id="registroForm">
+          <div class="form-group"><label for="registroNombre">Nombre</label>
+            <input type="text" id="registroNombre" required><div class="error-message" id="registroNombreError"></div></div>
+          <div class="form-group"><label for="registroApellido">Apellido</label>
+            <input type="text" id="registroApellido" required><div class="error-message" id="registroApellidoError"></div></div>
+          <div class="form-group"><label for="registroUsuario">Usuario</label>
+            <input type="text" id="registroUsuario" required><div class="error-message" id="registroUsuarioError"></div></div>
+          <div class="form-group"><label for="registroEmail">Correo electrónico</label>
+            <input type="email" id="registroEmail" required><div class="error-message" id="registroEmailError"></div></div>
+          <div class="form-group"><label for="registroGenero">Género</label>
+            <select id="registroGenero" required>
+              <option value="">Seleccionar género</option><option>Masculino</option><option>Femenino</option>
+            </select><div class="error-message" id="registroGeneroError"></div></div>
+          <div class="form-group"><label for="registroPassword">Contraseña</label>
+            <input type="password" id="registroPassword" required>
+            <div class="password-strength" id="passwordStrength"><div class="password-strength-bar" id="passwordStrengthBar"></div></div>
+            <div class="error-message" id="registroPasswordError"></div></div>
+          <div class="form-group"><label for="registroConfirmPassword">Confirmar contraseña</label>
+            <input type="password" id="registroConfirmPassword" required>
+            <div class="error-message" id="registroConfirmPasswordError"></div></div>
+          <button type="submit" id="registroBtn" class="submit-btn">Registrarse</button>
+          <div class="success-message" id="registroSuccess"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const BASE_URL="http://localhost:3000";
+
+  function switchTab(tab,btn){
+    document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-button').forEach(b=>b.classList.remove('active'));
+    document.getElementById(tab).classList.add('active');
+    btn.classList.add('active');
+    clearMessages();
+  }
+
+  function clearMessages(){
+    document.querySelectorAll('.error-message').forEach(m=>{m.style.display='none';m.textContent='';});
+    document.querySelectorAll('.success-message').forEach(m=>{m.style.display='none';m.textContent='';});
+  }
+
+  function showError(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+  function showSuccess(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+
+  function extractUserFromResponse(data){
+    if(!data)return null;
+    const containers=[data,data.user,data.usuario,data.data];
+    if(Array.isArray(data)) containers.push(...data);
+    for(const c of containers){
+      if(!c) continue;
+      if(Array.isArray(c)){for(const x of c){if(x.id_usuario||x.id) return {...x,id_usuario:x.id_usuario||x.id};}}
+      else if(typeof c==="object"){if(c.id_usuario||c.id) return {...c,id_usuario:c.id_usuario||c.id};}
+    }
+    return null;
+  }
+
+function redirectByType(u){
+  const tipo = Number(u.id_tipo_usuario); // <-- fuerza a número
+  if(tipo === 1) location.href = "Gestion.html"; // Administrador
+  else if(tipo === 2) location.href = "Cliente.html"; // Cliente
+  else location.href = "index.html"; // fallback
+}
+
+
+  // LOGIN
+  document.getElementById("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();clearMessages();
+    const usuario=loginUsuario.value.trim();
+    const password=loginPassword.value;
+    try{
+      const r=await fetch(`${BASE_URL}/api/login`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({usuario,contrasena:password})
+      });
+      const ct=r.headers.get("content-type")||"";
+      const data=ct.includes("json")?await r.json():await r.text();
+      if(!r.ok) throw new Error(typeof data==="string"?data:(data.error||"Error login"));
+      const u=extractUserFromResponse(data);
+      if(!u||!u.id_usuario) throw new Error("Respuesta inválida del login (falta id_usuario)");
+      localStorage.setItem("usuario",JSON.stringify(u));
+      showSuccess("loginSuccess","¡Login exitoso!");
+      setTimeout(()=>redirectByType(u),700);
+    }catch(err){showError("loginPasswordError",err.message);}
+  });
+
+  // REGISTRO
+  document.getElementById("registroForm").addEventListener("submit",async e=>{
+    e.preventDefault();clearMessages();
+    const nombre=registroNombre.value.trim(),apellido=registroApellido.value.trim(),
+          usuario=registroUsuario.value.trim(),correo=registroEmail.value.trim(),
+          genero=registroGenero.value,password=registroPassword.value,confirm=registroConfirmPassword.value;
+    if(password!==confirm){showError("registroConfirmPasswordError","Las contraseñas no coinciden");return;}
+    try{
+      const r=await fetch(`${BASE_URL}/api/registro`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({nombre,apellido,usuario,correo,genero,contrasena:password})
+      });
+      const ct=r.headers.get("content-type")||"";
+      const body=ct.includes("json")?await r.json():await r.text();
+      if(!r.ok) throw new Error(typeof body==="string"?body:(body.error||body.message||"Error registro"));
+      showSuccess("registroSuccess","¡Registro exitoso! Iniciando sesión...");
+      
+      // Auto-login
+      const r2=await fetch(`${BASE_URL}/api/login`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({usuario,contrasena:password})
+      });
+      const ct2=r2.headers.get("content-type")||"";
+      const data2=ct2.includes("json")?await r2.json():await r2.text();
+      if(!r2.ok) throw new Error(typeof data2==="string"?data2:(data2.error||data2.message||"Error login post-registro"));
+      const u=extractUserFromResponse(data2);
+      if(!u||!u.id_usuario) throw new Error("Respuesta inválida al auto-login");
+      localStorage.setItem("usuario",JSON.stringify(u));
+      setTimeout(()=>redirectByType(u),600);
+    }catch(err){showError("registroPasswordError",err.message);}
+  });
+
+  // Fuerza de contraseña
+  registroPassword.addEventListener("input",function(){
+    const val=this.value,bar=passwordStrengthBar,box=passwordStrength;
+    if(!val){box.style.display="none";return;}
+    box.style.display="block";let s=0;
+    if(val.length>=8)s++;if(/[a-z]/.test(val))s++;if(/[A-Z]/.test(val))s++;if(/[0-9]/.test(val))s++;if(/[^A-Za-z0-9]/.test(val))s++;
+    bar.style.width=(s/5*100)+"%";
+    bar.className="password-strength-bar "+(s<=2?"strength-weak":s<=4?"strength-medium":"strength-strong");
+  });
+</script>
+</body>
+</html>

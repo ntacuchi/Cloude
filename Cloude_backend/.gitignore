@@ -1,0 +1,35 @@
+# --- Dependencias ---
+node_modules/
+npm-debug.log*
+yarn-error.log
+package-lock.json
+
+# --- Variables de entorno ---
+.env
+.env.local
+.env.*.local
+
+# --- Archivos del sistema ---
+.DS_Store
+Thumbs.db
+
+# --- Logs y temporales ---
+*.log
+logs/
+tmp/
+dist/
+coverage/
+
+# --- Archivos de configuración locales ---
+.vscode/
+.idea/
+*.iml
+
+# --- Archivos de build o despliegue ---
+*.bak
+*.zip
+*.rar
+
+# --- Archivos generados ---
+*.cache
+.cache/

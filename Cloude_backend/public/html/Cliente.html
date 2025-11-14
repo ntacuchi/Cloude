@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Productos Disponibles - Cliente</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;background:linear-gradient(135deg,#667eea 0%, #764ba2 100%);min-height:100vh;padding:20px;display:flex;gap:20px}
+    
+    /* ========== SIDEBAR ========== */
+    .sidebar{
+      width:280px;
+      background:#4a5568;
+      border-radius:0;
+      box-shadow:0 20px 40px rgba(0,0,0,.3);
+      padding:30px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:20px;
+      animation:fadeIn .8s ease-out;
+      height:fit-content;
+      position:sticky;
+      top:20px;
+    }
+    @keyframes fadeIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    
+    .user-avatar{
+      width:140px;
+      height:140px;
+      background:#fff;
+      border-radius:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 10px 30px rgba(0,0,0,.2);
+      margin-bottom:10px;
+      overflow:hidden;
+    }
+    .user-avatar-icon{
+      width:120px;
+      height:120px;
+      background:#3b82f6;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:64px;
+      color:#fff;
+    }
+    .user-name{
+      font-size:18px;
+      font-weight:700;
+      color:#fff;
+      text-align:center;
+      margin-bottom:5px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+    .divider{
+      width:100%;
+      height:2px;
+      background:#6b7280;
+      margin:15px 0;
+    }
+    .menu-section{
+      width:100%;
+      text-align:center;
+      padding:20px 15px;
+      background:rgba(255,255,255,.05);
+      border-radius:0;
+      color:#fff;
+      font-weight:600;
+      font-size:14px;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+    }
+    .logout-btn{
+      width:100%;
+      padding:15px 20px;
+      background:#fff;
+      border:none;
+      border-radius:0;
+      color:#4a5568;
+      font-weight:700;
+      cursor:pointer;
+      transition:.3s;
+      margin-top:auto;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      font-size:14px;
+    }
+    .logout-btn:hover{
+      background:#e5e7eb;
+      transform:scale(1.02);
+    }
+    
+    /* ========== MAIN CONTENT ========== */
+    .main-content{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+    
+    /* ========== SEARCH BAR ========== */
+    .search-container{
+      background:rgba(255,255,255,.95);
+      backdrop-filter:blur(10px);
+      border-radius:15px;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+      padding:20px 30px;
+      display:flex;
+      align-items:center;
+      gap:15px;
+    }
+    .search-input{
+      flex:1;
+      padding:14px 20px;
+      border:2px solid #e1e5e9;
+      border-radius:25px;
+      font-size:16px;
+      transition:.3s;
+      background:#f8f9fa;
+    }
+    .search-input:focus{
+      outline:none;
+      border-color:#667eea;
+      box-shadow:0 0 0 3px rgba(102,126,234,.1);
+      background:#fff;
+    }
+    .search-icon{
+      font-size:28px;
+      color:#667eea;
+      cursor:pointer;
+      transition:.3s;
+    }
+    .search-icon:hover{
+      transform:scale(1.1);
+    }
+    
+    /* ========== PRODUCTS GRID ========== */
+    .products-container{
+      background:rgba(255,255,255,.95);
+      backdrop-filter:blur(10px);
+      border-radius:15px;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+      padding:30px;
+      animation:fadeIn .8s ease-out;
+    }
+    .products-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+      gap:25px;
+    }
+    .product-card{
+      background:#fff;
+      border:2px solid #e5e7eb;
+      border-radius:0;
+      padding:20px;
+      transition:.3s;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:15px;
+      box-shadow:0 4px 6px rgba(0,0,0,.05);
+    }
+    .product-card:hover{
+      border-color:#667eea;
+      box-shadow:0 10px 25px rgba(102,126,234,.2);
+      transform:translateY(-5px);
+    }
+    .product-image{
+      width:100%;
+      height:200px;
+      background:#f8f9fa;
+      border:2px solid #e5e7eb;
+      border-radius:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .product-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+    .no-image{
+      font-size:48px;
+      color:#9ca3af;
+    }
+    .product-info{
+      width:100%;
+      text-align:center;
+    }
+    .product-name{
+      font-size:16px;
+      font-weight:700;
+      color:#1f2937;
+      margin-bottom:8px;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+    }
+    .product-details{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      width:100%;
+      padding-top:10px;
+      border-top:2px solid #f3f4f6;
+      margin-top:5px;
+    }
+    .product-price{
+      font-size:20px;
+      font-weight:700;
+      color:#667eea;
+    }
+    .product-stock{
+      font-size:13px;
+      color:#6b7280;
+      font-weight:600;
+    }
+    .stock-value{
+      font-weight:700;
+      color:#1f2937;
+    }
+    
+    /* ========== EMPTY STATE ========== */
+    .empty-state{
+      text-align:center;
+      padding:80px 20px;
+      color:#6b7280;
+    }
+    .empty-icon{
+      font-size:80px;
+      margin-bottom:20px;
+      opacity:.3;
+    }
+    .empty-title{
+      font-size:24px;
+      font-weight:700;
+      color:#374151;
+      margin-bottom:10px;
+    }
+    .empty-subtitle{
+      font-size:16px;
+      opacity:.7;
+    }
+    
+    /* ========== RESPONSIVE ========== */
+    @media (max-width:1024px){
+      body{flex-direction:column}
+      .sidebar{width:100%;position:relative;top:0}
+      .products-grid{grid-template-columns:repeat(auto-fill, minmax(220px, 1fr))}
+    }
+    @media (max-width:768px){
+      .products-grid{grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:15px}
+      .product-card{padding:15px}
+      .product-image{height:150px}
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- ========== SIDEBAR ========== -->
+  <div class="sidebar">
+    <div class="user-avatar">
+      <div class="user-avatar-icon">👤</div>
+    </div>
+    <div class="user-name" id="clienteName">Nombre del Usuario</div>
+    <div class="divider"></div>
+    <div class="menu-section">
+      📦 PRODUCTOS DISPONIBLES
+    </div>
+    <button class="logout-btn" onclick="cerrarSesion()">
+      CERRAR SESIÓN
+    </button>
+  </div>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <div class="main-content">
+    <!-- SEARCH BAR -->
+    <div class="search-container">
+      <input 
+        type="text" 
+        class="search-input" 
+        id="searchInput" 
+        placeholder="🔍 Buscar productos..."
+      >
+      <div class="search-icon">🔍</div>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    <div class="products-container">
+      <div class="products-grid" id="productsGrid">
+        <!-- Los productos se cargarán dinámicamente aquí -->
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <div class="empty-title">Cargando productos...</div>
+          <div class="empty-subtitle">Por favor espera un momento</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configurable: URL del backend -->
+  <script>
+    window.API_BASE_URL = window.API_BASE_URL || "http://localhost:3000";
+  </script>
+
+  <script>
+/* ===================== Sesión y usuario ===================== */
+(function(){
+  let sesion = {};
+  try{ 
+    sesion = JSON.parse(localStorage.getItem("usuario")||"{}"); 
+  }catch(_){ 
+    sesion={}; 
+  }
+  
+  if(!sesion || !sesion.id_usuario){
+    // Redirige si deseas forzar login
+    // window.location.href = "login_registro_form.html";
+  }
+  
+  const clienteName = document.getElementById("clienteName");
+  if(clienteName){
+    const displayName = [sesion?.nombre,sesion?.apellido].filter(Boolean).join(" ").trim() || sesion?.usuario || "Cliente";
+    clienteName.textContent = displayName;
+  }
+})();
+
+/* ===================== Cerrar sesión ===================== */
+function cerrarSesion(){
+  if(confirm("¿Estás seguro de que deseas cerrar sesión?")){
+    localStorage.removeItem("usuario");
+    window.location.href = "login_registro_form.html";
+  }
+}
+
+/* ===================== Estado global ===================== */
+const BASE_URL = window.API_BASE_URL;
+let productos = [];
+let productosFiltrados = [];
+
+/* ===================== API helpers ===================== */
+async function apiListarProductos(){
+  const r = await fetch(`${BASE_URL}/api/productos`);
+  if(!r.ok) throw new Error("No se pudo listar productos");
+  return r.json();
+}
+
+/* ===================== Render productos ===================== */
+function renderProductos(lista = productosFiltrados){
+  const grid = document.getElementById("productsGrid");
+  
+  if(!lista.length){
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No se encontraron productos</div>
+        <div class="empty-subtitle">Intenta con otro término de búsqueda</div>
+      </div>`;
+    return;
+  }
+  
+  const html = lista.map(p => {
+    const imagenHTML = p.imagen && String(p.imagen).trim() !== "" 
+      ? `<img src="${p.imagen}" alt="${p.nombre}" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=&quot;no-image&quot;>📦</div>';">`
+      : `<div class="no-image">📦</div>`;
+    
+    return `
+      <div class="product-card">
+        <div class="product-image">
+          ${imagenHTML}
+        </div>
+        <div class="product-info">
+          <div class="product-name">${p.nombre || "Sin nombre"}</div>
+          <div class="product-details">
+            <div class="product-price">S/ ${Number(p.precio || 0).toFixed(2)}</div>
+            <div class="product-stock">Stock: <span class="stock-value">${p.stock || 0}</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  
+  grid.innerHTML = html;
+}
+
+/* ===================== Filtrar productos ===================== */
+function filtrarProductos(){
+  const termino = document.getElementById("searchInput").value.toLowerCase().trim();
+  
+  if(!termino){
+    productosFiltrados = productos.slice();
+  }else{
+    productosFiltrados = productos.filter(p => 
+      String(p.nombre || "").toLowerCase().includes(termino) ||
+      String(p.descripcion || "").toLowerCase().includes(termino) ||
+      String(p.codigo || "").toLowerCase().includes(termino)
+    );
+  }
+  
+  renderProductos();
+}
+
+/* ===================== Cargar productos ===================== */
+async function cargarProductos(){
+  try{
+    productos = await apiListarProductos();
+    // Filtrar solo productos con stock disponible
+    productos = productos.filter(p => Number(p.stock || 0) > 0);
+    productosFiltrados = productos.slice();
+    renderProductos();
+  }catch(e){
+    console.error("Error cargando productos:", e);
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <div class="empty-title">Error al cargar productos</div>
+        <div class="empty-subtitle">${e.message}</div>
+      </div>`;
+  }
+}
+
+/* ===================== Event listeners ===================== */
+let searchTimer = null;
+document.getElementById("searchInput").addEventListener("input", ()=>{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(filtrarProductos, 300);
+});
+
+// También buscar al hacer clic en la lupa
+document.querySelector(".search-icon").addEventListener("click", filtrarProductos);
+
+// Buscar con Enter
+document.getElementById("searchInput").addEventListener("keypress", (e)=>{
+  if(e.key === "Enter"){
+    filtrarProductos();
+  }
+});
+
+/* ===================== Inicialización ===================== */
+(async function init(){
+  await cargarProductos();
+})();
+  </script>
+</body>
+</html>
